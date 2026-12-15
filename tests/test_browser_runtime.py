@@ -13,9 +13,9 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
-from browser_runtime import BrowserRuntime, BrowserRuntimeError, _public_value_allowed, MEDIA_CONTROL_SCRIPT
-from browser_safety import ApprovalGate
-from chrome_profile import ChromeProfile, ChromeProfileError
+from agents.web.browser_runtime import BrowserRuntime, BrowserRuntimeError, _public_value_allowed, MEDIA_CONTROL_SCRIPT
+from agents.web.browser_safety import ApprovalGate
+from agents.web.chrome_profile import ChromeProfile, ChromeProfileError
 
 
 def control(**changes):
@@ -245,7 +245,7 @@ class FakeContext:
 class BrowserRuntimeTests(unittest.TestCase):
     def setUp(self):
         directory = self.enterContext(tempfile.TemporaryDirectory())
-        self.enterContext(patch("browser_runtime.PROJECT_DIR", Path(directory)))
+        self.enterContext(patch("agents.web.browser_runtime.PROJECT_DIR", Path(directory)))
         self.enterContext(patch("socket.getaddrinfo", return_value=[
             (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]))
         self.context = FakeContext()
@@ -418,7 +418,7 @@ class BrowserRuntimeTests(unittest.TestCase):
 
     def test_failed_lookup_keeps_the_tab_but_a_local_page_is_closed(self):
         self.observe()
-        with patch('browser_runtime.socket.getaddrinfo', side_effect=socket.gaierror()) as lookup:
+        with patch('agents.web.browser_runtime.socket.getaddrinfo', side_effect=socket.gaierror()) as lookup:
             self.page.url = 'https://unknown.example.com/next'
             for _ in range(5):
                 self.page.handlers['framenavigated'](self.page.main_frame)
@@ -435,7 +435,7 @@ class BrowserRuntimeTests(unittest.TestCase):
         self.runtime._extension_bridge = bridge
         self.page.main_frame.evaluate = lambda *args: freed.wait(5) and (_ for _ in ()).throw(RuntimeError('closed'))
         started = time.monotonic()
-        with patch('browser_runtime.STUCK_SECONDS', .2), self.assertLogs('ina', 'WARNING'):
+        with patch('agents.web.browser_runtime.STUCK_SECONDS', .2), self.assertLogs('ina', 'WARNING'):
             with self.assertRaises(BrowserRuntimeError):
                 self.runtime.snapshot(cancelled=lambda: time.monotonic() - started > .1)
             self.assertTrue(self.runtime.wait_idle(3))
@@ -892,7 +892,7 @@ class BrowserRuntimeTests(unittest.TestCase):
 class ChromeAttachmentTests(unittest.TestCase):
     def setUp(self):
         self.directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.enterContext(patch('browser_runtime.PROJECT_DIR', self.directory))
+        self.enterContext(patch('agents.web.browser_runtime.PROJECT_DIR', self.directory))
         self.enterContext(patch('socket.getaddrinfo', return_value=[
             (socket.AF_INET, socket.SOCK_STREAM, 6, '', ('93.184.216.34', 443))]))
         self.enterContext(patch.object(socket.socket, 'connect', side_effect=AssertionError('No network')))
@@ -923,15 +923,15 @@ class ChromeAttachmentTests(unittest.TestCase):
         self.factory.return_value.start.return_value = self.manager
         self.profile = ChromeProfile(self.directory/'chrome.exe', self.directory/'Chrome User Data',
                                      'Profile 2', 'Synthetic profile', '')
-        self.find_profile = self.enterContext(patch('browser_runtime.profile_from_settings', return_value=self.profile))
-        self.endpoint = self.enterContext(patch('browser_runtime.chrome_cdp_endpoint',
+        self.find_profile = self.enterContext(patch('agents.web.browser_runtime.profile_from_settings', return_value=self.profile))
+        self.endpoint = self.enterContext(patch('agents.web.browser_runtime.chrome_cdp_endpoint',
                                                return_value='ws://127.0.0.1:12345/devtools/browser/test'))
-        self.verify_profile = self.enterContext(patch('browser_runtime.verify_context_profile',
+        self.verify_profile = self.enterContext(patch('agents.web.browser_runtime.verify_context_profile',
             side_effect=lambda context, profile, **kwargs: context.new_page()))
-        self.launch_profile = self.enterContext(patch('browser_runtime.launch_chrome_profile'))
-        self.wait_endpoint = self.enterContext(patch('browser_runtime.wait_for_chrome_endpoint',
+        self.launch_profile = self.enterContext(patch('agents.web.browser_runtime.launch_chrome_profile'))
+        self.wait_endpoint = self.enterContext(patch('agents.web.browser_runtime.wait_for_chrome_endpoint',
             return_value='ws://127.0.0.1:23456/devtools/browser/reopened'))
-        self.endpoint_listening = self.enterContext(patch('browser_runtime.chrome_endpoint_is_listening', return_value=False))
+        self.endpoint_listening = self.enterContext(patch('agents.web.browser_runtime.chrome_endpoint_is_listening', return_value=False))
         self.settings = {'browser_profile_name': 'Synthetic profile', 'browser_profile_directory': 'Profile 2',
                          'browser_user_data_dir': str(self.profile.user_data_dir)}
         self.runtime = BrowserRuntime(self.settings)

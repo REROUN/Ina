@@ -8,8 +8,8 @@ from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import Mock, patch
 
-import claude_dialogue
-from claude_dialogue import (ClaudeDialogue, RealtimeCancelled, RealtimeError, RealtimeInterrupted,
+from conversation import claude_dialogue
+from conversation.claude_dialogue import (ClaudeDialogue, RealtimeCancelled, RealtimeError, RealtimeInterrupted,
                              RealtimeStandby, split_sentences)
 
 PCM = b'\x01\x00' * (claude_dialogue.SAMPLE_RATE // 50) * 5  # 100 ms: five 20 ms blocks

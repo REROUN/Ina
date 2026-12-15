@@ -11,8 +11,8 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-import local_speech
-from local_speech import LocalSpeechRecognizer, get_local_recognizer
+from voice import local_speech
+from voice.local_speech import LocalSpeechRecognizer, get_local_recognizer
 
 
 PCM = np.full(2400, 1000, dtype='<i2').tobytes()

@@ -16,7 +16,20 @@ Ina(이나)는 Pyro의 로직을 그대로 가져와 두뇌만 Claude로 바꾼 
 Pyro와 같은 아나콘다 환경(Pyro)을 그대로 씁니다. Pyro와 Ina를 동시에 켜면 같은
 마이크를 두고 다투므로 하나만 실행하세요.
 
-작업을 맡는 에이전트(agents.py)
+폴더 구성
+- ina.py: 실행 파일. ina_settings.json: 설정
+- core: 시작과 공통(실행 흐름, Claude 연결, 경로)
+- conversation: 대화 담당(듣고 답하기, 짧은 명령, 기억)
+- voice: 듣기와 말하기(마이크, 받아쓰기, 메아리 제거, 목소리)
+- wake: 호출과 본인 확인(호출어, 손동작, 얼굴, 목소리)
+- screen: 화면 표시(바탕화면 구체, 채팅 창)
+- agents: 작업 에이전트 공통(역할, 지침, 등록, 진행)
+  - agents/research: 검색·비교, agents/web: 웹 조작, agents/pc: PC 조작, agents/document: 문서
+- setup: 처음 준비와 등록. Ina 폴더에서 python -s -m setup.이름 으로 실행
+- tests: 자동 테스트. python -s -B -m unittest discover -s tests
+- assets: 대답 소리, tts-ming: 목소리 합성 서버, models·memory·runtime·logs: 이 PC에만 있는 자료
+
+작업을 맡는 에이전트(agents/roles.py)
 - 대화 담당: 말을 듣고 답하며, 맡긴 일을 알맞은 담당에게 등록. 날씨·현재 위치 조회와 PC 음량·화면 밝기처럼
   한두 번의 도구로 끝나는 요청은 작업으로 등록하지 않고 바로 처리
 - 검색·비교: 분야를 가리지 않는 모든 최신 정보 검색, 사실 확인, 후보 비교와 추천
@@ -91,11 +104,11 @@ C:\Users\user\Desktop\Keun\Project\Ina
 패키지와 로컬 모델 파일을 확인합니다. 카메라·마이크를 열거나 Claude API를
 호출하지 않습니다. 모델 파일이 누락됐다면 아래 명령으로 준비합니다.
 
-    python -s setup_models.py
-    python -s setup_wake_confirmation.py
+    python -s -m setup.setup_models
+    python -s -m setup.setup_wake_confirmation
 
 두 번째 명령은 현재 호출 확인에 사용하는 small 모델을 설치합니다.
-`python -s setup_wake_confirmation.py --check`는 다운로드 없이 크기와 해시만 확인합니다.
+`python -s -m setup.setup_wake_confirmation --check`는 다운로드 없이 크기와 해시만 확인합니다.
 
 2. 감지만 시험하기
 
@@ -163,7 +176,7 @@ Windows 알림 영역에 빨간 Ina 아이콘이 나타납니다. 숨겨진 아�
 준비 음성은 대답과 같은 목소리로 미리 만든 assets/ready.wav를 재생합니다.
 목소리를 바꾸고 준비 음성도 다시 만들려면 아래 명령을 한 번 실행하세요. API는 사용하지 않습니다.
 
-    python -s prepare_voice.py
+    python -s -m setup.prepare_voice
 
 처음부터 감지를 정지한 상태로 실행하려면 --paused를 추가하세요.
 같은 프로젝트의 Ina는 한 번에 하나만 실행됩니다.
@@ -191,13 +204,13 @@ CLAUDE OFF/ON은 음성 API 연결 상태를 표시하고, VOICE SETUP은 본인
 5. Windows 로그인 시 자동 실행
 
 등록:
-    python -s autostart.py enable
+    python -s -m setup.autostart enable
 
 등록 상태 확인:
-    python -s autostart.py status
+    python -s -m setup.autostart status
 
 해제:
-    python -s autostart.py disable
+    python -s -m setup.autostart disable
 
 자동 실행은 Windows 사용자 로그인 후에 적용됩니다. 로그인 전에는 실행되지 않으며,
 Windows가 시작 부하를 줄이기 위해 실행을 잠시 늦출 수 있습니다.
@@ -399,7 +412,7 @@ Ina는 확인된 프로필 안에 작업 탭을 만들고 그 탭과 해당 탭�
 1. 이근 Chrome 프로필에서 공식 Playwright Extension을 설치합니다.
    https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm
 2. 확장의 Manage clients 화면에서 Copy 버튼을 누릅니다.
-3. Ina 폴더에서 python -s setup_browser_extension.py를 실행하고 복사한 문구 전체를 가려진 입력란에 붙여넣습니다.
+3. Ina 폴더에서 python -s -m setup.setup_browser_extension을 실행하고 복사한 문구 전체를 가려진 입력란에 붙여넣습니다.
    PLAYWRIGHT_MCP_EXTENSION_TOKEN= 접두사와 바깥 따옴표는 자동으로 분리합니다. Claude API 키와는 다릅니다.
 4. "연결 확인 후 저장"이 성공하면 Ina를 재시작합니다.
 
@@ -411,7 +424,7 @@ runtime/browser-extension/credentials.dat에 저장하며 프로젝트 파일 �
 이 어댑터는 설치된 Playwright 1.65 계열의 공식 확장 연결을 사용합니다.
 공식 설명: https://github.com/microsoft/playwright/blob/main/packages/extension/README.md
 
-문서 작업(document_tools.py, office_files.py, document_store.py, office_convert.py):
+문서 작업(agents/document 폴더):
 - 만들기: "○○을 워드로 / 한글로 / 엑셀로 / PPT로 / PDF로 만들어 줘". 워드·한글은 제목, 목록, 표, 강조가 들어가고,
   엑셀은 수식·표시 형식·차트, PPT는 표지·본문·표·발표 메모를 만듭니다. txt, md, csv도 됩니다.
   새 파일은 실제 바탕화면에 저장하며, 같은 이름이 있으면 번호를 붙이고 덮어쓰지 않습니다.
@@ -454,7 +467,7 @@ runtime/browser-extension/credentials.dat에 저장하며 프로젝트 파일 �
 9. 본인 목소리 등록
 
 평소·낮고 굵은·어두운 목소리를 처음부터 각각 10회, 총 30회 등록:
-    python -s -B enroll_voice.py enroll-styles
+    python -s -B -m setup.enroll_voice enroll-styles
 1~10회는 평소 목소리, 11~20회는 낮고 굵은 목소리, 21~30회는 어두운 목소리입니다.
 각 구간의 처음 5회는 안내 문장을 8초 동안 읽고, 다음 5회는 “이나” 한 단어만 부릅니다.
 각 음색을 별도 기준으로 보관합니다. 짧은 호출은 음색별로 3회로 기준을 만들고
@@ -470,7 +483,7 @@ speaker_verify_conversation을 false로 바꾸면 호출할 때만 확인합니�
 대신하는 설정은 9-1의 face_mode를 참고하세요.
 한 가지 음색만 기본 10회 등록하는 기존 명령도 지원합니다. 매번 Enter를 누르기 전에는 녹음하지 않습니다.
 
-    python -s -B enroll_voice.py enroll
+    python -s -B -m setup.enroll_voice enroll
 
 총 10회 등록합니다. 매번 Enter를 누르면 녹음이 시작됩니다.
 1~5회는 표시된 문장을 8초 동안 읽고, 6~10회는 3초 안에 “이나”를 한 번만 부릅니다.
@@ -487,13 +500,13 @@ speaker_verify_conversation을 false로 바꾸면 호출할 때만 확인합니�
 저장합니다. 프로필은 Git 및 프로젝트 파일 조회 도구에서 제외합니다.
 
 문장 등록을 유지하고 짧은 호출 5회만 다시 등록하려면:
-    python -s -B enroll_voice.py enroll-wake
+    python -s -B -m setup.enroll_voice enroll-wake
 이 명령은 1/5~5/5로 표시하며 모두 “이나” 한 단어만 녹음합니다.
 새 호출 검증이 성공해야 호출 기준만 교체하며, 기존 문장 음성 특징은 보존합니다.
 
-    python -s -B enroll_voice.py status
+    python -s -B -m setup.enroll_voice status
 
-모델이 없는 다른 환경에서는 python setup_speaker.py로 먼저 준비합니다.
+모델이 없는 다른 환경에서는 python -s -m setup.setup_speaker로 먼저 준비합니다.
 화자 필터는 로컬 CAM++ 임베딩 유사도를 사용합니다. 짧은 말·잡음·목소리 변화 때문에
 본인도 거절되거나 비슷한 목소리가 통과할 수 있고, 녹음 재생을 막는 보안 인증은 아닙니다.
 새 등록에는 “이나” 전용 음성 특징이 별도로 포함됩니다. 받아쓴 호출어가 “이나”와
@@ -513,11 +526,11 @@ face_check_seconds, 현재 3초) 켜서 등록된 얼굴이 보일 때만 깨어
 직접 켜는 방법에는 적용하지 않습니다.
 
 준비 순서:
-    python -s setup_face.py          모델 2개 다운로드(약 37MB, 카메라 사용 없음)
-    python -s enroll_face.py enroll  얼굴 등록(약 20초, 안내에 따라 12장 촬영)
-    python -s enroll_face.py test    등록된 얼굴로 인식되는지 확인
-    python -s enroll_face.py status  등록 상태 확인
-    python -s enroll_face.py remove  등록 정보 삭제
+    python -s -m setup.setup_face          모델 2개 다운로드(약 37MB, 카메라 사용 없음)
+    python -s -m setup.enroll_face enroll  얼굴 등록(약 20초, 안내에 따라 12장 촬영)
+    python -s -m setup.enroll_face test    등록된 얼굴로 인식되는지 확인
+    python -s -m setup.enroll_face status  등록 상태 확인
+    python -s -m setup.enroll_face remove  등록 정보 삭제
 그다음 ina_settings.json의 face_verification을 true로 바꾸고 Ina를 다시 시작합니다.
 
 카메라는 호출어가 인식됐을 때만 켜지고 확인이 끝나면 바로 꺼집니다. 사진과 영상은

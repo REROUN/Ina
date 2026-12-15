@@ -14,9 +14,9 @@ import wave
 
 import sounddevice
 
-import prepare_voice
-import speech_synth
-import voice_output
+from setup import prepare_voice
+from voice import speech_synth
+from voice import voice_output
 
 RATE = speech_synth.SAMPLE_RATE
 QUARTER = RATE // 4      # samples in the 0.25 s fixtures
@@ -175,7 +175,7 @@ class PrepareVoiceTests(unittest.TestCase):
         self.assertEqual(self.destination.stat().st_size, 44 + len(pcm))
 
     def test_main_generates_locally_without_creating_a_client(self):
-        import assistant_app
+        from core import assistant_app
         settings = {"voice_name": "Fixture Voice"}
         with patch.object(assistant_app, "load_settings", return_value=settings), patch.object(
                 assistant_app, "create_client", side_effect=AssertionError("No API client for local speech")), patch.object(

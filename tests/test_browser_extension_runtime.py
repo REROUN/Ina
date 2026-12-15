@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from browser_runtime import BrowserRuntime, BrowserRuntimeError
-from chrome_profile import ChromeProfile, ChromeProfileError
+from agents.web.browser_runtime import BrowserRuntime, BrowserRuntimeError
+from agents.web.chrome_profile import ChromeProfile, ChromeProfileError
 
 
 class Page:
@@ -52,10 +52,10 @@ class BrowserExtensionRuntimeTests(unittest.TestCase):
     def setUp(self):
         root = self.enterContext(tempfile.TemporaryDirectory(dir=Path(__file__).parent))
         self.root = Path(root)
-        self.enterContext(patch('browser_runtime.PROJECT_DIR', self.root))
+        self.enterContext(patch('agents.web.browser_runtime.PROJECT_DIR', self.root))
         self.profile = ChromeProfile(self.root/'chrome.exe', self.root/'Synthetic Chrome',
                                      'Default', 'Synthetic user', '')
-        self.profile_lookup = self.enterContext(patch('browser_runtime.profile_from_settings', return_value=self.profile))
+        self.profile_lookup = self.enterContext(patch('agents.web.browser_runtime.profile_from_settings', return_value=self.profile))
         self.blank, self.personal = Page(), Page('https://example.com/personal')
         self.context = Context([self.personal, self.blank])
         self.browser = Mock(contexts=[self.context])
@@ -67,8 +67,8 @@ class BrowserExtensionRuntimeTests(unittest.TestCase):
         self.bridge = Mock()
         self.endpoint = r'\\.\pipe\ina-synthetic-extension'
         self.bridge.start.return_value = self.endpoint
-        self.bridge_factory = self.enterContext(patch('browser_runtime.ExtensionBridge', return_value=self.bridge))
-        self.forbidden = [self.enterContext(patch('browser_runtime.'+name)) for name in
+        self.bridge_factory = self.enterContext(patch('agents.web.browser_runtime.ExtensionBridge', return_value=self.bridge))
+        self.forbidden = [self.enterContext(patch('agents.web.browser_runtime.'+name)) for name in
                           ('verify_context_profile', 'launch_chrome_profile', 'chrome_cdp_endpoint',
                            'wait_for_chrome_endpoint')]
         self.settings = {'browser_mode': 'chrome_extension', 'browser_extension_background': True}

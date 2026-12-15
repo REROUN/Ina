@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlsplit
 
-import pc_tools
+from agents.pc import pc_tools
 
 
 class PCToolsTests(unittest.TestCase):

@@ -3,7 +3,7 @@ from ctypes import wintypes
 import os
 import unittest
 
-from desktop_runtime import run_at_full_speed
+from core.desktop_runtime import run_at_full_speed
 
 
 class _State(ctypes.Structure):

@@ -7,9 +7,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-import browser_tools
-from browser_runtime import BrowserRuntimeError
-from browser_tools import BrowserTools
+from agents.web import browser_tools
+from agents.web.browser_runtime import BrowserRuntimeError
+from agents.web.browser_tools import BrowserTools
 
 
 def plan(kind, **values):
@@ -52,7 +52,7 @@ class BrowserToolsTests(unittest.TestCase):
         self.gate = Mock()
         self.browser = BrowserTools(self.client, {'browser_step_limit': 5},
                                     runtime=self.runtime, gate=self.gate)
-        self.policy = self.enterContext(patch('browser_safety.classify_action',
+        self.policy = self.enterContext(patch('agents.web.browser_safety.classify_action',
             return_value={'decision': 'allow', 'reason': 'navigation'}))
 
     def run_task(self, **kwargs):
@@ -224,7 +224,7 @@ class BrowserToolsTests(unittest.TestCase):
             self.assertFalse(kwargs['cancelled']())
             return 'approved'
         self.gate.request.side_effect = approve
-        with patch('browser_tools.time.monotonic', side_effect=lambda: clock[0]):
+        with patch('agents.web.browser_tools.time.monotonic', side_effect=lambda: clock[0]):
             self.assertEqual(self.run_task()['status'], 'needs_information')
         self.assertEqual([token for _, token in self.runtime.actions], ['approved'])
 

@@ -14,10 +14,10 @@ from unittest.mock import Mock, patch
 from openpyxl import load_workbook
 from pypdf import PdfReader, PdfWriter
 
-import document_store as store
-import document_tools as documents
-import office_convert
-import office_files as office
+from agents.document import document_store as store
+from agents.document import document_tools as documents
+from agents.document import office_convert
+from agents.document import office_files as office
 
 CONTENT = '''첫 문단입니다. **중요한 값**은 10입니다.
 

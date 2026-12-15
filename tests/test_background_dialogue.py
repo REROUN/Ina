@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-import task_manager
-from claude_dialogue import RealtimeInterrupted
+from agents import task_manager
+from conversation.claude_dialogue import RealtimeInterrupted
 from tests import test_dialogue_app as dialogue_fixture
 
 
@@ -82,7 +82,7 @@ class BackgroundDialogueTests(unittest.TestCase):
         self.patches.enter_context(patch.object(task_manager, 'TaskManager', side_effect=make_manager))
         self.runner_factory = Mock(side_effect=make_runner)
         self.patches.enter_context(patch.dict('sys.modules', {
-            'background_tasks': SimpleNamespace(BackgroundTaskRunner=self.runner_factory),
+            'agents.background_tasks': SimpleNamespace(BackgroundTaskRunner=self.runner_factory),
         }))
 
     @property
@@ -220,7 +220,7 @@ class BackgroundDialogueTests(unittest.TestCase):
             standby(**kwargs)
             self.assert_sleeping_completion(identifiers)
 
-        with patch('dialogue_app.time.monotonic', side_effect=lambda: clock[0]), \
+        with patch('conversation.dialogue_app.time.monotonic', side_effect=lambda: clock[0]), \
                 patch.object(self.control, 'standby', side_effect=asleep):
             self.run_loop()
         self.assertEqual(self.control.metric_snapshot()['last_session_end_reason'], 'idle')
@@ -356,7 +356,7 @@ class BackgroundDialogueTests(unittest.TestCase):
 
         self.record.side_effect = record
         self.reply_behavior = reply
-        with patch('dialogue_app.time.monotonic', side_effect=lambda: clock[0]):
+        with patch('conversation.dialogue_app.time.monotonic', side_effect=lambda: clock[0]):
             self.run_loop()
         self.assertEqual(len(notices), 1)
         self.assertEqual(len(waits), 3)

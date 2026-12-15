@@ -7,8 +7,8 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from browser_runtime import BrowserRuntime, BrowserRuntimeError
-from browser_tools import BrowserTools
+from agents.web.browser_runtime import BrowserRuntime, BrowserRuntimeError
+from agents.web.browser_tools import BrowserTools
 from tests.test_browser_runtime import FakeContext, FakePage
 
 
@@ -46,9 +46,9 @@ class BrowserNewTabRuntimeTests(unittest.TestCase):
         self.factory = self.enterContext(patch('playwright.sync_api.sync_playwright'))
         self.factory.return_value.start.return_value = self.manager
         self.profile = object()
-        self.profile_lookup = self.enterContext(patch('browser_runtime.profile_from_settings',
+        self.profile_lookup = self.enterContext(patch('agents.web.browser_runtime.profile_from_settings',
                                                      return_value=self.profile))
-        self.bridge_factory = self.enterContext(patch('browser_runtime.ExtensionBridge'))
+        self.bridge_factory = self.enterContext(patch('agents.web.browser_runtime.ExtensionBridge'))
         self.bridge = self.bridge_factory.return_value
         self.bridge.start.return_value = 'synthetic-extension-endpoint'
         self.runtime = BrowserRuntime({'browser_mode': 'chrome_extension'})

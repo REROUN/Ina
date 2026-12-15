@@ -5,10 +5,10 @@ from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import Mock, patch
 
-import active_transcription
-import claude_client
-import speech_synth
-import voice_output
+from voice import active_transcription
+from core import claude_client
+from voice import speech_synth
+from voice import voice_output
 
 
 class RequestTests(unittest.TestCase):
@@ -113,7 +113,7 @@ class SpeechTests(unittest.TestCase):
 class TranscriberTests(unittest.TestCase):
     def setUp(self):
         self.recognizer = Mock()
-        patcher = patch('local_speech._registered_recognizer', return_value=self.recognizer)
+        patcher = patch('voice.local_speech._registered_recognizer', return_value=self.recognizer)
         self.registered = patcher.start()
         self.addCleanup(patcher.stop)
         self.transcriber = active_transcription.ActiveTranscriber({})

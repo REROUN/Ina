@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-import desktop_tools as module
+from agents.pc import desktop_tools as module
 
 
 class DesktopToolsTests(unittest.TestCase):

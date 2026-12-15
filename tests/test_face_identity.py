@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-import face_identity
-from face_identity import FaceIdentity, FaceIdentityError, PROFILE_RELATIVE, RECOGNIZER_SHA256, VECTOR_SIZE
+from wake import face_identity
+from wake.face_identity import FaceIdentity, FaceIdentityError, PROFILE_RELATIVE, RECOGNIZER_SHA256, VECTOR_SIZE
 
 
 def person(seed, jitter=0.0, variant=0):
@@ -182,7 +182,7 @@ class FaceIdentityTests(unittest.TestCase):
 
 class EnrollmentCollectionTests(unittest.TestCase):
     def test_collects_requested_samples_and_explains_unusable_frames(self):
-        import enroll_face
+        from setup import enroll_face
         frames = [None, (), (OWNER, STRANGER)] + [(OWNER,)] * 20
         camera = Camera(frames, [])
         identity = FaceIdentity({'face_verification': True}, '.', backend_factory=Backend)
@@ -198,7 +198,7 @@ class EnrollmentCollectionTests(unittest.TestCase):
         self.assertTrue(any('여러 사람' in line for line in said))
 
     def test_collection_gives_up_on_a_step_when_no_face_appears(self):
-        import enroll_face
+        from setup import enroll_face
         identity = FaceIdentity({'face_verification': True}, '.', backend_factory=Backend)
         now = [0.0]
 
@@ -210,7 +210,7 @@ class EnrollmentCollectionTests(unittest.TestCase):
 
 
     def test_outlying_views_are_dropped_but_a_mixed_set_is_left_for_refusal(self):
-        import enroll_face
+        from setup import enroll_face
         own = [person(OWNER, .3, index) for index in range(10)]
         kept = enroll_face.consistent(own + [person(STRANGER), person(3)], .42)
         self.assertEqual(len(kept), 10)
@@ -223,7 +223,7 @@ class EnrollmentCollectionTests(unittest.TestCase):
 
 class SetupFaceTests(unittest.TestCase):
     def test_check_never_downloads_and_detects_wrong_files(self):
-        import setup_face
+        from setup import setup_face
         with tempfile.TemporaryDirectory() as folder, \
                 patch.object(setup_face, 'urlopen', side_effect=AssertionError('network used')):
             self.assertFalse(setup_face.check_models(folder))
@@ -234,7 +234,7 @@ class SetupFaceTests(unittest.TestCase):
             self.assertFalse(setup_face.check_models(folder))
 
     def test_download_with_wrong_checksum_is_discarded(self):
-        import setup_face
+        from setup import setup_face
 
         class Response:
             def __init__(self):
@@ -250,7 +250,7 @@ class SetupFaceTests(unittest.TestCase):
             self.assertEqual([item.name for item in (Path(folder) / 'models').iterdir()], [])
 
     def test_download_redirected_to_an_unexpected_host_is_refused(self):
-        import setup_face
+        from setup import setup_face
 
         class Response:
             def __enter__(self): return self

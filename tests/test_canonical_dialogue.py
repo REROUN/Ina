@@ -5,10 +5,10 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, call, patch
 
-import active_transcription
-import background_commands
-import dialogue_app
-from claude_dialogue import RealtimeCancelled, RealtimeInterrupted, RealtimeStandby, RealtimeTimeout
+from voice import active_transcription
+from agents import background_commands
+from conversation import dialogue_app
+from conversation.claude_dialogue import RealtimeCancelled, RealtimeInterrupted, RealtimeStandby, RealtimeTimeout
 from tests import test_dialogue_app as fixture
 from tests import test_background_dialogue as job_fixture
 
@@ -506,7 +506,7 @@ class CanonicalDialogueTests(unittest.TestCase):
 
         executor = SimpleNamespace(submit=Mock(return_value=DelayedFuture()), shutdown=Mock())
         with patch.object(dialogue_app, 'ThreadPoolExecutor', return_value=executor), \
-                patch('dialogue_app.time.monotonic', side_effect=lambda: clock[0]):
+                patch('conversation.dialogue_app.time.monotonic', side_effect=lambda: clock[0]):
             self.run_loop(background=True)
         self.assertEqual(len(self.sessions), 1)
         self.sessions[0].reply.assert_called_once()

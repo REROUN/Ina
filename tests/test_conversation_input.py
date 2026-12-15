@@ -12,8 +12,8 @@ from unittest.mock import Mock, patch
 import numpy as np
 import webrtcvad
 
-import voice_input
-from echo_guard import resample_pcm16
+from voice import voice_input
+from voice.echo_guard import resample_pcm16
 
 
 SILENCE = bytes(640)

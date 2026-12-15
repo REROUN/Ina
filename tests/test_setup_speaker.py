@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import setup_speaker
+from setup import setup_speaker
 
 
 class Response(io.BytesIO):

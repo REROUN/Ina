@@ -9,9 +9,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-import local_speech
-from local_speech import LocalSpeechError
-from local_wake import Control, LocalWake
+from voice import local_speech
+from voice.local_speech import LocalSpeechError
+from wake.local_wake import Control, LocalWake
 
 
 PCM = b'\x21\x00' * 12_000
@@ -73,8 +73,8 @@ class WakeConfirmationTests(unittest.TestCase):
             stack.enter_context(patch.object(local_speech, 'get_local_recognizer', return_value=base))
             getter = stack.enter_context(patch.object(local_speech, 'get_wake_confirmation_recognizer', return_value=small))
             stack.enter_context(patch.dict('sys.modules', {
-                'speaker_identity': SimpleNamespace(get_speaker_verifier=lambda *_: verifier),
-                'speech_gate': SimpleNamespace(contains_speech=lambda *_: (True, 0.5)),
+                'wake.speaker_identity': SimpleNamespace(get_speaker_verifier=lambda *_: verifier),
+                'voice.speech_gate': SimpleNamespace(contains_speech=lambda *_: (True, 0.5)),
             }))
             stack.enter_context(patch.object(socket.socket, 'connect', side_effect=AssertionError('No network')))
             worker = LocalWake(settings, control, Path('offline-fixture'))
@@ -135,7 +135,7 @@ class WakeConfirmationTests(unittest.TestCase):
         self.assert_asleep(self.run_candidate(base_confirmation=absent, small_confirmation=absent))
 
     def test_name_distance_separates_near_readings_from_other_words(self):
-        from local_wake import wake_name_distance
+        from wake.local_wake import wake_name_distance
         for text in ('이나', '이나야 음악 틀어 줘', '저기 이라', '인나!', '이 나', 'Ina'):
             with self.subTest(text=text):
                 self.assertLessEqual(wake_name_distance(text), .8)
@@ -280,7 +280,7 @@ class WakeConfirmationTests(unittest.TestCase):
         self.assert_asleep(run)
         run.base.transcribe.assert_not_called()
         run.small.transcribe.assert_not_called()
-        self.assertIn('setup_wake_confirmation.py', run.control.sensor_snapshot().get('voice', ''))
+        self.assertIn('setup.setup_wake_confirmation', run.control.sensor_snapshot().get('voice', ''))
         self.assertFalse(run.worker.voice_ready.is_set())
 
     def test_embedded_phrases_are_accepted_without_alias_expansion(self):

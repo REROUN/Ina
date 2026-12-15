@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock
 
-from background_commands import TaskCommands, voice_instructions, explicit_job_cancel
+from agents.background_commands import TaskCommands, voice_instructions, explicit_job_cancel
 
 
 class BackgroundCommandTests(unittest.TestCase):
@@ -172,7 +172,7 @@ class BackgroundCommandTests(unittest.TestCase):
         self.assertIn('상태를 반복 조회하거나 완료를 기다리지 않는다', prompt)
 
     def test_only_a_new_running_job_is_started_without_narration(self):
-        from dialogue_app import job_started_quietly
+        from conversation.dialogue_app import job_started_quietly
         started = json.dumps({'ok': True, 'status': 'queued', 'job': {'id': 'task-1'}})
         self.assertTrue(job_started_quietly('start_background_task', started))
         self.assertFalse(job_started_quietly('get_background_task', started))
@@ -183,7 +183,7 @@ class BackgroundCommandTests(unittest.TestCase):
         self.assertFalse(job_started_quietly('start_background_task', 'not json'))
 
     def test_registration_is_announced_by_the_program_in_one_fixed_sentence(self):
-        from dialogue_app import job_start_notice
+        from conversation.dialogue_app import job_start_notice
         started = json.dumps({'ok': True, 'status': 'queued', 'job': {'id': 'task-3', 'task': '긴 조사 요청'}})
         self.assertEqual(job_start_notice('start_background_task', started), '말씀하신 작업을 3번 작업으로 등록했습니다.')
         odd = json.dumps({'ok': True, 'status': 'running', 'job': {'id': 'x'}})
@@ -195,14 +195,14 @@ class BackgroundCommandTests(unittest.TestCase):
             {'ok': True, 'status': 'running', 'linked_existing': True, 'job': {'id': 'task-3'}})))
 
     def test_several_registrations_are_said_as_one_sentence(self):
-        from dialogue_app import join_job_notices
+        from conversation.dialogue_app import join_job_notices
         one, two = ('말씀하신 작업을 %d번 작업으로 등록했습니다.' % number for number in (1, 2))
         self.assertEqual(join_job_notices([one]), one)
         self.assertEqual(join_job_notices([one, two]), '말씀하신 작업을 1번, 2번 작업으로 등록했습니다.')
         self.assertEqual(join_job_notices([one, '말씀하신 작업을 등록했습니다.']), one + ' 말씀하신 작업을 등록했습니다.')
 
     def test_completion_notice_opens_with_the_job_number_and_its_real_outcome(self):
-        from dialogue_app import job_notice_prompt
+        from conversation.dialogue_app import job_notice_prompt
         self.assertIn('"7번 작업이 완료되었습니다."', job_notice_prompt('task-7', 'completed'))
         self.assertIn('"7번 작업을 완료하지 못했습니다."', job_notice_prompt('task-7', 'failed'))
         self.assertIn('"7번 작업에 확인이 필요합니다."', job_notice_prompt('task-7', 'needs_user'))

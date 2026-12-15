@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-import browser_review
+from agents.web import browser_review
 
 
 def payload():

@@ -8,8 +8,8 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from chrome_profile import ChromeProfile, ChromeProfileError
-import setup_browser_extension as setup
+from agents.web.chrome_profile import ChromeProfile, ChromeProfileError
+from setup import setup_browser_extension as setup
 
 
 class BrowserExtensionSetupTests(unittest.TestCase):

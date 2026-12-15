@@ -11,8 +11,8 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-import browser_extension as extension
-from chrome_profile import ChromeProfile, ChromeProfileError
+from agents.web import browser_extension as extension
+from agents.web.chrome_profile import ChromeProfile, ChromeProfileError
 
 
 TOKEN = 'synthetic-not-a-real-token-123456789'

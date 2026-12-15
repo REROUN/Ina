@@ -11,7 +11,7 @@ from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import Mock, patch
 
-import current_location
+from agents.research import current_location
 
 
 def synthetic_location(**overrides):

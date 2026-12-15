@@ -5,7 +5,7 @@ import subprocess
 import unittest
 from unittest.mock import Mock, patch
 
-import windows_controls as controls
+from agents.pc import windows_controls as controls
 
 
 def display(identifier, *, primary=False, internal=False, supported=True, backend='ddc'):

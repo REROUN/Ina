@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-import speaker_identity as speaker
+from wake import speaker_identity as speaker
 
 
 def vector(index=0):

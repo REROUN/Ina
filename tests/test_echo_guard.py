@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from echo_guard import EchoGuard, resample_pcm16
+from voice.echo_guard import EchoGuard, resample_pcm16
 
 
 def pcm(values):

@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import Mock, patch
 import wave
 
-import local_cue
+from voice import local_cue
 
 
 def wav_bytes(pcm, rate=16000, channels=1):

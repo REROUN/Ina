@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from unittest.mock import MagicMock, call, patch
 
-import enroll_voice
-from speaker_identity import SpeakerIdentityError
+from setup import enroll_voice
+from wake.speaker_identity import SpeakerIdentityError
 
 
 class EnrollVoiceTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class EnrollVoiceTests(unittest.TestCase):
             'no_speech_probability': .01, 'log_probability': -.1,
         }
         self.recognizer_factory = self.enterContext(patch(
-            'local_speech.get_local_recognizer', return_value=self.recognizer))
+            'voice.local_speech.get_local_recognizer', return_value=self.recognizer))
         self.enterContext(patch.object(enroll_voice, 'get_local_recognizer',
                                       self.recognizer_factory, create=True))
 
@@ -67,7 +67,7 @@ class EnrollVoiceTests(unittest.TestCase):
                 enroll_voice, '_pause_ina', return_value=True), patch.object(
                 enroll_voice, '_record', side_effect=record_clip) as record, patch(
                 'builtins.input', side_effect=lambda _: events.append(('enter', None)) or ''), patch(
-                'control_events.signal', return_value=True) as signal:
+                'core.control_events.signal', return_value=True) as signal:
             factory.return_value.enroll.return_value = {'enrolled': True}
             factory.return_value.assess_sample.return_value = {'accepted': True}
             factory.return_value.assess_enrollment.return_value = {'accepted': True}
@@ -106,7 +106,7 @@ class EnrollVoiceTests(unittest.TestCase):
                 enroll_voice, '_record', side_effect=record_clip) as record, patch.object(
                 enroll_voice, '_capture_sample', wraps=enroll_voice._capture_sample) as capture, patch(
                 'builtins.input', side_effect=enter) as prompt, patch(
-                'control_events.signal', return_value=True) as signal:
+                'core.control_events.signal', return_value=True) as signal:
             verifier = factory.return_value
             verifier.assess_sample.return_value = {'accepted': True}
             verifier.assess_multistyle_enrollment.side_effect = lambda recordings, **kwargs: assessed.append(
@@ -188,7 +188,7 @@ class EnrollVoiceTests(unittest.TestCase):
                 enroll_voice, '_pause_ina', return_value=True), patch.object(
                 enroll_voice, '_record', return_value=b'pcm') as record, patch(
                 'builtins.input', side_effect=['']*29+['q']) as prompt, patch(
-                'control_events.signal', return_value=True) as signal:
+                'core.control_events.signal', return_value=True) as signal:
             verifier = factory.return_value
             verifier.assess_sample.return_value = {'accepted': True}
             self.assertEqual(enroll_voice.main(['enroll-styles']), 1)
@@ -276,7 +276,7 @@ class EnrollVoiceTests(unittest.TestCase):
                 enroll_voice, '_pause_ina', side_effect=lambda _: order.append('pause') or True), patch.object(
                 enroll_voice, '_record', side_effect=clips) as record, patch(
                 'builtins.input', side_effect=enter) as prompt, patch(
-                'control_events.signal', return_value=True) as signal:
+                'core.control_events.signal', return_value=True) as signal:
             verifier = factory.return_value
             verifier.status.return_value = {'ready': True}
             verifier.assess_sample.return_value = {'accepted': True}
@@ -375,7 +375,7 @@ class EnrollVoiceTests(unittest.TestCase):
                 enroll_voice, '_pause_ina', return_value=True), patch.object(
                 enroll_voice, '_record', return_value=b'pcm') as record, patch(
                 'builtins.input', side_effect=['', '', 'q']), patch(
-                'control_events.signal', return_value=True) as signal:
+                'core.control_events.signal', return_value=True) as signal:
             verifier = factory.return_value
             verifier.status.return_value = {'ready': True}
             verifier.assess_sample.return_value = {'accepted': True}
@@ -473,7 +473,7 @@ class EnrollVoiceTests(unittest.TestCase):
                 enroll_voice, '_pause_ina', return_value=True), patch.object(
                 enroll_voice, '_record', return_value=b'pcm') as record, patch(
                 'builtins.input', side_effect=['']*7+['q']), patch(
-                'control_events.signal', return_value=True) as signal:
+                'core.control_events.signal', return_value=True) as signal:
             verifier = factory.return_value
             verifier.assess_sample.return_value = {'accepted': True}
             self.assertEqual(enroll_voice.main(['enroll']), 1)
@@ -528,7 +528,7 @@ class EnrollVoiceTests(unittest.TestCase):
         for paused_here in (False, True):
             with self.subTest(paused_here=paused_here), patch.object(enroll_voice, 'SpeakerIdentity') as factory, patch.object(
                     enroll_voice, '_pause_ina', return_value=paused_here), patch.object(enroll_voice, '_record') as record, patch(
-                    'builtins.input', side_effect=KeyboardInterrupt), patch('control_events.signal', return_value=True) as signal:
+                    'builtins.input', side_effect=KeyboardInterrupt), patch('core.control_events.signal', return_value=True) as signal:
                 self.assertEqual(enroll_voice.main(['enroll']), 1)
                 record.assert_not_called()
                 factory.return_value.enroll.assert_not_called()
@@ -538,7 +538,7 @@ class EnrollVoiceTests(unittest.TestCase):
         with patch.object(enroll_voice, 'SpeakerIdentity') as factory, patch.object(
                 enroll_voice, '_pause_ina', return_value=True), patch.object(
                 enroll_voice, '_record', side_effect=RuntimeError('device unavailable')), patch(
-                'builtins.input', return_value=''), patch('control_events.signal', side_effect=OSError) as signal:
+                'builtins.input', return_value=''), patch('core.control_events.signal', side_effect=OSError) as signal:
             self.assertEqual(enroll_voice.main(['enroll']), 1)
             factory.return_value.enroll.assert_not_called()
             signal.assert_called_once_with(self.root, 'resume')
@@ -546,18 +546,18 @@ class EnrollVoiceTests(unittest.TestCase):
     def test_no_microphone_use_when_pause_is_not_acknowledged(self):
         with patch.object(enroll_voice, 'SpeakerIdentity'), patch.object(
                 enroll_voice, '_pause_ina', side_effect=SpeakerIdentityError('assistant_pause_failed')), patch.object(
-                enroll_voice, '_record') as record, patch('builtins.input') as prompt, patch('control_events.signal') as signal:
+                enroll_voice, '_record') as record, patch('builtins.input') as prompt, patch('core.control_events.signal') as signal:
             self.assertEqual(enroll_voice.main(['enroll']), 1)
             record.assert_not_called()
             prompt.assert_not_called()
             signal.assert_not_called()
 
     def test_pause_does_nothing_if_not_running_or_already_paused(self):
-        with patch('desktop_runtime.is_running', return_value=False), patch('control_events.signal') as signal:
+        with patch('core.desktop_runtime.is_running', return_value=False), patch('core.control_events.signal') as signal:
             self.assertFalse(enroll_voice._pause_ina(self.root))
             signal.assert_not_called()
         self.write_status(True)
-        with patch('desktop_runtime.is_running', return_value=True), patch('control_events.signal') as signal:
+        with patch('core.desktop_runtime.is_running', return_value=True), patch('core.control_events.signal') as signal:
             self.assertFalse(enroll_voice._pause_ina(self.root))
             signal.assert_not_called()
 
@@ -570,20 +570,20 @@ class EnrollVoiceTests(unittest.TestCase):
             os.utime(self.status_path, ns=(previous + 10_000_000, previous + 10_000_000))
             return True
 
-        with patch('desktop_runtime.is_running', return_value=True), patch(
-                'control_events.signal', side_effect=acknowledge) as signal, patch('enroll_voice.time.sleep'):
+        with patch('core.desktop_runtime.is_running', return_value=True), patch(
+                'core.control_events.signal', side_effect=acknowledge) as signal, patch('setup.enroll_voice.time.sleep'):
             self.assertTrue(enroll_voice._pause_ina(self.root))
             signal.assert_called_once()
 
     def test_pause_rejects_stale_status_and_has_bounded_timeout(self):
         os.utime(self.status_path, (1, 1))
-        with patch('desktop_runtime.is_running', return_value=True), patch('control_events.signal') as signal:
+        with patch('core.desktop_runtime.is_running', return_value=True), patch('core.control_events.signal') as signal:
             with self.assertRaisesRegex(SpeakerIdentityError, 'assistant_status_unavailable'):
                 enroll_voice._pause_ina(self.root)
             signal.assert_not_called()
         self.write_status(False)
-        with patch('desktop_runtime.is_running', return_value=True), patch(
-                'control_events.signal', return_value=True), patch('enroll_voice.time.monotonic', side_effect=[0, 6]):
+        with patch('core.desktop_runtime.is_running', return_value=True), patch(
+                'core.control_events.signal', return_value=True), patch('setup.enroll_voice.time.monotonic', side_effect=[0, 6]):
             with self.assertRaisesRegex(SpeakerIdentityError, 'assistant_pause_failed'):
                 enroll_voice._pause_ina(self.root)
 

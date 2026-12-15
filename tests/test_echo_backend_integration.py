@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from echo_guard import EchoFrame
-import voice_input
+from voice.echo_guard import EchoFrame
+from voice import voice_input
 
 
 SILENCE = bytes(640)
@@ -34,7 +34,7 @@ class EchoBackendIntegrationTests(unittest.TestCase):
         self.backend.process.return_value = echo_frame()
         self.factory = Mock(return_value=self.backend)
         self.stack.enter_context(patch.dict(sys.modules, {
-            'webrtc_echo': SimpleNamespace(WebRTCEchoGuard=self.factory),
+            'voice.webrtc_echo': SimpleNamespace(WebRTCEchoGuard=self.factory),
         }))
         self.vad = SimpleNamespace(is_speech=Mock(side_effect=lambda pcm, rate: pcm != SILENCE))
 
@@ -60,7 +60,7 @@ class EchoBackendIntegrationTests(unittest.TestCase):
         self.device.assert_not_called()
 
     def test_reference_backend_remains_explicit_and_default_without_native_import(self):
-        with patch.dict(sys.modules, {'webrtc_echo': None}):
+        with patch.dict(sys.modules, {'voice.webrtc_echo': None}):
             for settings in ({}, {'echo_backend': 'reference'}):
                 with self.subTest(settings=settings):
                     capture = self.capture(settings=settings)
@@ -71,7 +71,7 @@ class EchoBackendIntegrationTests(unittest.TestCase):
         self.device.assert_not_called()
 
     def test_unavailable_requested_backend_fails_before_microphone_and_never_falls_back(self):
-        with patch.dict(sys.modules, {'webrtc_echo': None}):
+        with patch.dict(sys.modules, {'voice.webrtc_echo': None}):
             with self.assertRaises(ModuleNotFoundError):
                 self.capture()
         self.reference.assert_not_called()

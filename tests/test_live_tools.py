@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlsplit
 
-import live_tools
+from agents.research import live_tools
 
 
 NOW = datetime(2026, 11, 26, 20, 0, tzinfo=timezone.utc)
@@ -74,7 +74,7 @@ class LiveToolTests(unittest.TestCase):
                     "accuracy_m": 250, "source": "Windows Geolocation", "timestamp": NOW.isoformat()}
         locator = Mock(return_value=location)
         self.tools._get_json = Mock(return_value=forecast())
-        with patch.dict("sys.modules", {"current_location": NS(locate=locator)}):
+        with patch.dict("sys.modules", {"agents.research.current_location": NS(locate=locator)}):
             result = self.call("get_weather", location="", day_offset=1)
         self.assertTrue(result["ok"])
         self.assertEqual(result["location"]["accuracy_m"], 250)
@@ -87,7 +87,7 @@ class LiveToolTests(unittest.TestCase):
         self.tools.settings["location_weather_consent"] = True
         self.tools._get_json = Mock()
         locator = Mock(return_value={"ok": False, "error": "permission_denied", "message": "위치 권한이 필요합니다."})
-        with patch.dict("sys.modules", {"current_location": NS(locate=locator)}):
+        with patch.dict("sys.modules", {"agents.research.current_location": NS(locate=locator)}):
             result = self.call("get_weather", location="", day_offset=1)
         self.assertFalse(result["ok"])
         self.assertEqual(result["error"], "permission_denied")
@@ -99,7 +99,7 @@ class LiveToolTests(unittest.TestCase):
         locator = Mock(return_value={"latitude": 37.5, "longitude": 127.0})
         for consent in (None, False, "true", 1):
             self.tools.settings["location_weather_consent"] = consent
-            with patch.dict("sys.modules", {"current_location": NS(locate=locator)}):
+            with patch.dict("sys.modules", {"agents.research.current_location": NS(locate=locator)}):
                 result = self.call("get_weather", location="", day_offset=1)
             self.assertEqual(result["error"], "location_weather_consent_required")
             self.assertEqual(result["destination"], "https://api.open-meteo.com")
@@ -113,7 +113,7 @@ class LiveToolTests(unittest.TestCase):
         self.tools.settings["location_weather_consent"] = True
         self.tools._get_json = Mock(side_effect=[address, forecast(), OSError(), forecast()])
         with patch.dict(live_tools._place_cache, clear=True):
-            with patch.dict("sys.modules", {"current_location": NS(locate=Mock(return_value=location))}):
+            with patch.dict("sys.modules", {"agents.research.current_location": NS(locate=Mock(return_value=location))}):
                 result = self.call("get_current_location")
                 weather = self.call("get_weather", location="", day_offset=0)
                 live_tools._place_cache.clear()
@@ -129,7 +129,7 @@ class LiveToolTests(unittest.TestCase):
     def test_local_location_lookup_does_not_require_external_sharing_consent(self):
         location = {"latitude": 37.5, "longitude": 127.0, "source": "Windows location service"}
         self.tools._get_json = Mock()
-        with patch.dict("sys.modules", {"current_location": NS(locate=Mock(return_value=location))}):
+        with patch.dict("sys.modules", {"agents.research.current_location": NS(locate=Mock(return_value=location))}):
             result = self.call("get_current_location")
         self.assertTrue(result["ok"])
         self.assertEqual(result["latitude"], 37.5)
@@ -144,7 +144,7 @@ class LiveToolTests(unittest.TestCase):
             with self.subTest(error=error):
                 locator = Mock(return_value={"error": error, "status": status,
                     "provider": "WinRT Geolocator", "message": "정확한 위치 조회 오류"})
-                with patch.dict("sys.modules", {"current_location": NS(locate=locator)}):
+                with patch.dict("sys.modules", {"agents.research.current_location": NS(locate=locator)}):
                     result = self.call("get_weather", location="", day_offset=1)
                 self.assertEqual(result["error"], error)
                 self.assertEqual(result["location_error"], error)
@@ -163,7 +163,7 @@ class LiveToolTests(unittest.TestCase):
             observed.append(cancelled)
             return {"error": "cancelled", "message": "취소됨"}
         locator = Mock(side_effect=locate)
-        with patch.dict("sys.modules", {"current_location": NS(locate=locator)}):
+        with patch.dict("sys.modules", {"agents.research.current_location": NS(locate=locator)}):
             result = self.call("get_weather", location="", day_offset=1)
         self.assertEqual(result["error"], "cancelled")
         self.assertIs(observed[0], self.tools.cancelled)

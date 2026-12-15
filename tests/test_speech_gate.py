@@ -5,7 +5,7 @@ import wave
 
 import numpy as np
 
-import speech_gate
+from voice import speech_gate
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -72,7 +72,7 @@ class StreamingSpeechTests(unittest.TestCase):
     FRAME = bytes(640)      # 20 ms at 16 kHz
 
     def test_newest_window_decides_and_is_scored_once_per_32ms(self):
-        import speech_gate
+        from voice import speech_gate
         scores = iter([[0.1, 0.9], [0.9, 0.2], [0.2, 0.7]])
         with patch.object(speech_gate, '_probabilities', side_effect=lambda samples: next(scores)) as model:
             detector = speech_gate.StreamingSpeech(threshold=0.5)
@@ -83,7 +83,7 @@ class StreamingSpeechTests(unittest.TestCase):
             self.assertEqual(len(model.call_args.args[0]), detector._size)
 
     def test_unusable_model_falls_back_to_the_frame_detector(self):
-        import speech_gate
+        from voice import speech_gate
         with patch.object(speech_gate, '_probabilities', side_effect=RuntimeError('no model')):
             detector = speech_gate.StreamingSpeech()
             for _ in range(4):
@@ -91,7 +91,7 @@ class StreamingSpeechTests(unittest.TestCase):
             self.assertIsNotNone(detector._fallback)
 
     def test_detector_follows_the_setting(self):
-        import speech_gate
+        from voice import speech_gate
         self.assertIsInstance(speech_gate.frame_detector({'voice_detector': 'silero'}), speech_gate.StreamingSpeech)
         self.assertNotIsInstance(speech_gate.frame_detector({}), speech_gate.StreamingSpeech)
 

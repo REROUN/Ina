@@ -1,7 +1,7 @@
 import unittest
 import unicodedata
 
-from local_commands import (browser_command, is_end_request, is_own_echo, is_standby_command,
+from conversation.local_commands import (browser_command, is_end_request, is_own_echo, is_standby_command,
                             may_end_conversation, pc_power_command)
 
 

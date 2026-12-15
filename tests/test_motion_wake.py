@@ -5,7 +5,7 @@ from threading import Event
 from types import SimpleNamespace as NS
 import unittest
 
-from motion_wake import MotionWakeWorker, RaiseHandGate
+from wake.motion_wake import MotionWakeWorker, RaiseHandGate
 
 
 def pose(wrist_y=0.2, visibility=1.0, presence=1.0):

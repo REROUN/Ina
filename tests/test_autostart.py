@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import autostart
-import desktop_runtime
+from setup import autostart
+from core import desktop_runtime
 
 
 class FakeKey:

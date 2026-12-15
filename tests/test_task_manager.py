@@ -6,7 +6,7 @@ import threading
 import time
 import unittest
 
-from task_manager import GuiGate, GuiLeaseCancelled, GuiLeaseTimeout, TaskManager
+from agents.task_manager import GuiGate, GuiLeaseCancelled, GuiLeaseTimeout, TaskManager
 
 
 class TaskManagerTests(unittest.TestCase):

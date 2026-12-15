@@ -5,9 +5,9 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-import browser_task_pool as pools
-from browser_runtime import BrowserRuntimeError
-from chrome_profile import ChromeProfileError
+from agents.web import browser_task_pool as pools
+from agents.web.browser_runtime import BrowserRuntimeError
+from agents.web.chrome_profile import ChromeProfileError
 
 
 class Runtime:
@@ -185,7 +185,7 @@ class BrowserTaskPoolTests(unittest.TestCase):
         self.assertEqual(result['reason'], 'tab_limit')
         facade._run.assert_not_called()
         # Opening a site says why it failed too.
-        from pc_tools import PCTools
+        from agents.pc.pc_tools import PCTools
         with patch.object(self.pool.runtime, 'new_tab', side_effect=BrowserRuntimeError('tab_limit')), patch(
                 'socket.getaddrinfo', return_value=[(0, 0, 0, '', ('93.184.216.34', 443))]):
             opened = json.loads(PCTools({}, browser_open=facade.open_url).execute('open_website', '{"url":"https://example.com/"}'))

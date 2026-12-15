@@ -7,7 +7,7 @@ import itertools
 import unittest
 from unittest.mock import Mock, patch
 
-import desktop_input as desktop
+from agents.pc import desktop_input as desktop
 from tests.test_desktop_access import snapshot, window
 
 

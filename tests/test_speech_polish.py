@@ -3,8 +3,8 @@ import unittest
 
 import numpy as np
 
-import speech_synth
-from speech_synth import plain_ending, tighten
+from voice import speech_synth
+from voice.speech_synth import plain_ending, tighten
 
 RATE = speech_synth.SAMPLE_RATE
 

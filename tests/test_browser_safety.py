@@ -2,7 +2,7 @@ import socket
 import unittest
 from unittest.mock import Mock, patch
 
-from browser_safety import ApprovalGate, BrowserSafetyError, classify_action, validate_public_url
+from agents.web.browser_safety import ApprovalGate, BrowserSafetyError, classify_action, validate_public_url
 
 
 def public_dns(*args, **kwargs):
@@ -69,7 +69,7 @@ class PublicURLTests(unittest.TestCase):
             validate_public_url(url, resolver=public_dns)
         self.assertEqual(validate_public_url(url, resolver=public_dns, max_length=65536), url)
         # Relaxed resource validation never changes the navigation policy default.
-        with patch('browser_safety.socket.getaddrinfo', side_effect=public_dns):
+        with patch('agents.web.browser_safety.socket.getaddrinfo', side_effect=public_dns):
             self.assertEqual(classify_action(action('navigate', url=url), snapshot())['decision'], 'deny')
         with self.assertRaises(BrowserSafetyError):
             validate_public_url('https://example.com/' + 'a' * 65536, resolver=public_dns, max_length=65536)
@@ -93,7 +93,7 @@ class PublicURLTests(unittest.TestCase):
 
 class ActionPolicyTests(unittest.TestCase):
     def setUp(self):
-        self.enterContext(patch('browser_safety.socket.getaddrinfo', side_effect=public_dns))
+        self.enterContext(patch('agents.web.browser_safety.socket.getaddrinfo', side_effect=public_dns))
 
     def test_observed_search_navigation_and_filters_do_not_require_approval(self):
         cases = [(action(), snapshot(label='검색', type='submit', form_method='post')),

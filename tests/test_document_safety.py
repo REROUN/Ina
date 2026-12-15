@@ -8,10 +8,10 @@ import unittest
 from unittest.mock import Mock, patch
 import zipfile
 
-import document_store as store
-import document_tools as documents
-import office_convert
-import office_files as office
+from agents.document import document_store as store
+from agents.document import document_tools as documents
+from agents.document import office_convert
+from agents.document import office_files as office
 
 
 def saved(document):

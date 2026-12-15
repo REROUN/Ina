@@ -7,9 +7,9 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-import browser_extension as extension
-from chrome_profile import ChromeProfile, ChromeProfileError
-import setup_browser_extension as setup
+from agents.web import browser_extension as extension
+from agents.web.chrome_profile import ChromeProfile, ChromeProfileError
+from setup import setup_browser_extension as setup
 
 
 KEY = 'PLAYWRIGHT_MCP_EXTENSION_TOKEN'

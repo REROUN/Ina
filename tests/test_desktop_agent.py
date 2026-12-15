@@ -9,8 +9,8 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
-import desktop_agent as module
-from desktop_input import DesktopInputError
+from agents.pc import desktop_agent as module
+from agents.pc.desktop_input import DesktopInputError
 
 
 WINDOW = {
@@ -72,7 +72,7 @@ class DesktopAgentTests(unittest.TestCase):
         self.uia = self.enterContext(patch.object(module, 'observe_window',
                                                   return_value=observation()[0]['accessibility']))
         self.activity = self.enterContext(patch.object(module, 'input_activity_token', return_value=123))
-        self.pc = self.enterContext(patch('pc_tools.PCTools'))
+        self.pc = self.enterContext(patch('agents.pc.pc_tools.PCTools'))
         self.enterContext(patch.object(module, 'LAUNCH_SECONDS', 0))
 
     def execute_plans(self, plans, *, request='편집기에서 문서를 확인해 주세요', task='문서 작업', observations=None):

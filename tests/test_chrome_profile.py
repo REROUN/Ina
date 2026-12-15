@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-import chrome_profile as chrome
+from agents.web import chrome_profile as chrome
 
 
 class ChromeProfileTests(unittest.TestCase):
@@ -139,7 +139,7 @@ class ChromeProfileTests(unittest.TestCase):
 
     def test_public_url_fallback_requests_exact_profile_without_claiming_load(self):
         with patch.object(chrome, 'profile_from_settings', return_value=self.profile), \
-             patch('browser_safety.validate_public_url', return_value='https://example.com/search?q=test'), \
+             patch('agents.web.browser_safety.validate_public_url', return_value='https://example.com/search?q=test'), \
              patch.object(chrome.subprocess, 'Popen') as popen:
             self.assertTrue(chrome.open_chrome_url({}, 'https://example.com/search?q=test'))
         self.assertEqual(popen.call_args.args[0][-1], 'https://example.com/search?q=test')

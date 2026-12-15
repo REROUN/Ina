@@ -10,7 +10,7 @@ import numpy as np
 import pywebrtc_audio
 import webrtcvad
 
-from webrtc_echo import WebRTCEchoGuard
+from voice.webrtc_echo import WebRTCEchoGuard
 
 
 def pcm(values):

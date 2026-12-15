@@ -4,10 +4,10 @@ import json
 import unittest
 from unittest.mock import Mock
 
-import background_tasks as workers
-from agents import AGENTS, agent_instructions, duties
-from background_commands import TASK_TOOL_SPECS, TaskCommands, voice_instructions
-from task_manager import JobRequest, TaskManager
+from agents import background_tasks as workers
+from agents.roles import AGENTS, agent_instructions, duties
+from agents.background_commands import TASK_TOOL_SPECS, TaskCommands, voice_instructions
+from agents.task_manager import JobRequest, TaskManager
 from tests import test_background_tasks as fixture
 from tests.test_background_tasks import call, finish, sent
 
@@ -20,7 +20,7 @@ def hand_off(agent, remaining='남은 일', call_id='move'):
 
 class AgentDefinitionTests(unittest.TestCase):
     def test_every_tool_belongs_to_an_agent_and_no_agent_names_an_unknown_tool(self):
-        import live_tools
+        from agents.research import live_tools
         specs = list(live_tools.TOOL_SPECS)
         for name in ('PCTools', 'DesktopTools', 'DocumentTools', 'BrowserTools'):
             specs += getattr(workers, name).specs

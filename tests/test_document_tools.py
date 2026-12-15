@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from pypdf import PdfReader
 
-import document_tools as documents
+from agents.document import document_tools as documents
 
 
 class DocumentToolsTests(unittest.TestCase):

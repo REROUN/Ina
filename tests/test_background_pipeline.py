@@ -8,8 +8,8 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 # Import production workers before the dialogue fixture replaces tool modules.
-import background_tasks
-import task_manager
+from agents import background_tasks
+from agents import task_manager
 from tests import test_dialogue_app as dialogue_fixture
 
 

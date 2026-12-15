@@ -7,7 +7,7 @@ import subprocess
 import unittest
 from unittest.mock import Mock, patch
 
-import desktop_uia as uia
+from agents.pc import desktop_uia as uia
 
 
 BOUNDS = {'left': 100, 'top': 100, 'right': 900, 'bottom': 700}

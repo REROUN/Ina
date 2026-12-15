@@ -9,13 +9,13 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-import assistant_app
-import dialogue_app
+from core import assistant_app
+from conversation import dialogue_app
 # Loaded before setUp swaps sys.modules entries: tests patch it by name, and its
 # native dependencies must not be imported (then dropped) inside that patch.
-import face_identity  # noqa: F401
-from local_wake import Control
-from claude_dialogue import RealtimeError, RealtimeCancelled, RealtimeInterrupted, RealtimeStandby
+from wake import face_identity  # noqa: F401
+from wake.local_wake import Control
+from conversation.claude_dialogue import RealtimeError, RealtimeCancelled, RealtimeInterrupted, RealtimeStandby
 
 
 PCM_ONE = b"\x01\x00" * 2400
@@ -109,17 +109,17 @@ class DialogueAppTests(unittest.TestCase):
         self.reply_behavior = lambda session, **kwargs: "테스트 응답"
         self.session_factory = Mock(side_effect=self.make_session)
         self.patches.enter_context(patch.dict("sys.modules", {
-            "voice_input": SimpleNamespace(ConversationInput=self.microphone_factory),
-            "local_cue": SimpleNamespace(play_ready=self.ready),
-            "live_tools": SimpleNamespace(LiveTools=self.live_factory),
-            "pc_tools": SimpleNamespace(PCTools=self.pc_factory),
-            "desktop_tools": SimpleNamespace(DesktopTools=self.desktop_factory),
-            "document_tools": SimpleNamespace(DocumentTools=self.documents_factory),
-            "browser_tools": SimpleNamespace(BrowserTools=self.browser_factory),
-            "local_speech": SimpleNamespace(get_local_recognizer=Mock(return_value=self.recognizer)),
-            "speaker_identity": SimpleNamespace(get_speaker_verifier=Mock(return_value=self.verifier)),
-            "speech_gate": SimpleNamespace(contains_speech=self.contains_speech),
-            "claude_dialogue": SimpleNamespace(
+            "voice.voice_input": SimpleNamespace(ConversationInput=self.microphone_factory),
+            "voice.local_cue": SimpleNamespace(play_ready=self.ready),
+            "agents.research.live_tools": SimpleNamespace(LiveTools=self.live_factory),
+            "agents.pc.pc_tools": SimpleNamespace(PCTools=self.pc_factory),
+            "agents.pc.desktop_tools": SimpleNamespace(DesktopTools=self.desktop_factory),
+            "agents.document.document_tools": SimpleNamespace(DocumentTools=self.documents_factory),
+            "agents.web.browser_tools": SimpleNamespace(BrowserTools=self.browser_factory),
+            "voice.local_speech": SimpleNamespace(get_local_recognizer=Mock(return_value=self.recognizer)),
+            "wake.speaker_identity": SimpleNamespace(get_speaker_verifier=Mock(return_value=self.verifier)),
+            "voice.speech_gate": SimpleNamespace(contains_speech=self.contains_speech),
+            "conversation.claude_dialogue": SimpleNamespace(
                 ClaudeDialogue=self.session_factory,
                 RealtimeError=RealtimeError,
                 RealtimeCancelled=RealtimeCancelled, RealtimeInterrupted=RealtimeInterrupted, RealtimeStandby=RealtimeStandby),
@@ -432,7 +432,7 @@ class DialogueAppTests(unittest.TestCase):
                              face_verification=True, face_mode='fallback')
         self.contains_speech.return_value = (False, 0.03)
         self.record.side_effect = [PCM_ONE, None]
-        with patch('face_identity.get_face_verifier', side_effect=AssertionError('camera used for noise')):
+        with patch('wake.face_identity.get_face_verifier', side_effect=AssertionError('camera used for noise')):
             self.run_loop()
         self.assertIs(self.contains_speech.call_args.args[0], PCM_ONE)
         self.verifier.verify.assert_not_called()
@@ -460,7 +460,7 @@ class DialogueAppTests(unittest.TestCase):
         self.record.side_effect = [PCM_ONE, None]
         face = Mock(enabled=True, fallback=True)
         face.verify.return_value = outcome
-        with patch('face_identity.get_face_verifier', return_value=face):
+        with patch('wake.face_identity.get_face_verifier', return_value=face):
             self.run_loop()
         return face
 
@@ -517,7 +517,7 @@ class DialogueAppTests(unittest.TestCase):
             return PCM_ONE
         self.record.side_effect = noise
         self.recognizer.transcribe.return_value = {'accepted': False, 'text': '', 'reason': 'low_confidence'}
-        with patch('dialogue_app.time.monotonic', side_effect=lambda: clock[0]):
+        with patch('conversation.dialogue_app.time.monotonic', side_effect=lambda: clock[0]):
             self.run_loop()
         self.assertEqual(self.record.call_count, 2)
         self.create_client.assert_not_called()
@@ -530,7 +530,7 @@ class DialogueAppTests(unittest.TestCase):
             self.microphones[0].has_confirmed_speech = True
             return PCM_ONE
         self.record.side_effect = queued
-        with patch('dialogue_app.time.monotonic', side_effect=lambda: clock[0]):
+        with patch('conversation.dialogue_app.time.monotonic', side_effect=lambda: clock[0]):
             self.run_loop()
         self.assertEqual(self.record.call_count, 2)
         self.create_client.assert_not_called()
@@ -550,7 +550,7 @@ class DialogueAppTests(unittest.TestCase):
             {'accepted': True, 'text': '안녕', 'reason': 'recognized'},
             *[{'accepted': False, 'text': '', 'reason': 'low_confidence'}]*3,
         ]
-        with patch('dialogue_app.time.monotonic', side_effect=lambda: clock[0]):
+        with patch('conversation.dialogue_app.time.monotonic', side_effect=lambda: clock[0]):
             self.run_loop()
         self.assertEqual(self.record.call_count, 4)
         self.sessions[0].reply.assert_called_once()

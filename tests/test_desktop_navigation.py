@@ -4,7 +4,7 @@ from copy import deepcopy
 import unittest
 from unittest.mock import Mock, patch
 
-import desktop_agent as module
+from agents.pc import desktop_agent as module
 
 
 PNG = b'offline-navigation-fixture'
@@ -103,7 +103,7 @@ class DesktopNavigationFlowTests(unittest.TestCase):
         self.activity = self.enterContext(patch.object(module, 'input_activity_token', side_effect=lambda: self.state['activity']))
         self.input = self.enterContext(patch.object(module, 'perform_input', side_effect=self.open_second_chat))
         self.control = self.enterContext(patch.object(module, 'control_window', side_effect=AssertionError('No extra activation')))
-        self.enterContext(patch('pc_tools.PCTools'))
+        self.enterContext(patch('agents.pc.pc_tools.PCTools'))
         self.enterContext(patch.object(module.time, 'sleep'))
 
     def inventory(self):

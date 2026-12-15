@@ -10,15 +10,15 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from local_wake import Control, DoubleClap, LocalWake, is_wake_phrase, speaker_guarded_wake_candidate
-from local_speech import LocalSpeechRecognizer
+from wake.local_wake import Control, DoubleClap, LocalWake, is_wake_phrase, speaker_guarded_wake_candidate
+from voice.local_speech import LocalSpeechRecognizer
 
 
 class ControlTests(unittest.TestCase):
     def test_listening_uses_input_level_while_both_meters_remain_independent(self):
         control = Control()
         control.request_wake('voice')
-        with patch('local_wake.time.monotonic', return_value=10.0):
+        with patch('wake.local_wake.time.monotonic', return_value=10.0):
             control.set_input_level(.7, .035)
             control.set_output_level(.25)
             control.status = '듣는 중'
@@ -28,7 +28,7 @@ class ControlTests(unittest.TestCase):
             self.assertEqual(view['output_history'], [.25])
             control.status = '말하는 중'
             self.assertEqual(control.visual_snapshot()['level'], .25)
-        with patch('local_wake.time.monotonic', return_value=12.0):
+        with patch('wake.local_wake.time.monotonic', return_value=12.0):
             view = control.visual_snapshot()
             self.assertEqual(view['input_level'], 0)
             self.assertEqual(view['output_level'], 0)
@@ -114,7 +114,7 @@ class ControlTests(unittest.TestCase):
     def test_configured_standby_cooldown_blocks_sensors_but_allows_manual_wake(self):
         control = Control()
         control.configure_wake(2)
-        with patch('local_wake.time.monotonic', return_value=100.0):
+        with patch('wake.local_wake.time.monotonic', return_value=100.0):
             control.standby()
             for source in ('voice', 'clap', 'motion'):
                 self.assertFalse(control.request_wake(source))
@@ -122,9 +122,9 @@ class ControlTests(unittest.TestCase):
             self.assertTrue(control.request_wake('tray'))
             control.requests.get_nowait()
             control.standby()
-        with patch('local_wake.time.monotonic', return_value=101.99):
+        with patch('wake.local_wake.time.monotonic', return_value=101.99):
             self.assertFalse(control.request_wake('voice'))
-        with patch('local_wake.time.monotonic', return_value=102.0):
+        with patch('wake.local_wake.time.monotonic', return_value=102.0):
             self.assertTrue(control.request_wake('voice'))
         self.assertEqual(control.metric_snapshot()['wake_cooldown_rejections'], 4)
         self.assertTrue(control.enabled.is_set())
@@ -283,7 +283,7 @@ class LocalAudioTests(unittest.TestCase):
     def test_cooldown_wait_does_not_open_microphone(self):
         worker, control = self.make_worker()
         stream = Mock(side_effect=AssertionError('Cooldown must not open the microphone'))
-        with patch('local_wake.time.monotonic', return_value=100.0):
+        with patch('wake.local_wake.time.monotonic', return_value=100.0):
             control.standby()
             with patch.dict(sys.modules, {
                 'sounddevice': NS(RawInputStream=stream),
@@ -399,8 +399,8 @@ class LocalRecognizerTests(unittest.TestCase):
         modules = {
             'faster_whisper': NS(WhisperModel=Model),
             'faster_whisper.tokenizer': NS(_LANGUAGE_CODES=('ko', 'en', 'ja')),
-            'speech_gate': NS(contains_speech=lambda *_: speech),
-            'speaker_identity': NS(get_speaker_verifier=lambda *_: NS(
+            'voice.speech_gate': NS(contains_speech=lambda *_: speech),
+            'wake.speaker_identity': NS(get_speaker_verifier=lambda *_: NS(
                 verify=speaker, status=lambda: {'enabled': speaker_enabled, 'ready': ready,
                                                'reason': speaker_reason or 'ready'})),
         }
@@ -412,7 +412,7 @@ class LocalRecognizerTests(unittest.TestCase):
                 check.cancel = lambda: setattr(check, 'cancelled', True)
                 self.face_checks.append(check)
                 return check
-            modules['face_identity'] = NS(
+            modules['wake.face_identity'] = NS(
                 needs_setup=lambda reason: reason in ('profile_missing', 'model_missing'),
                 get_face_verifier=lambda *_: NS(
                     enabled=True, fallback=face_fallback, start_check=start_check,
@@ -528,8 +528,8 @@ class LocalRecognizerTests(unittest.TestCase):
                 return 0, bytes(32000)
         worker.clips = Clips()
         with patch.dict(sys.modules, {
-            'speech_gate': NS(contains_speech=lambda *_: (False, 0.02)),
-            'speaker_identity': NS(get_speaker_verifier=lambda *_: NS(
+            'voice.speech_gate': NS(contains_speech=lambda *_: (False, 0.02)),
+            'wake.speaker_identity': NS(get_speaker_verifier=lambda *_: NS(
                 status=lambda: {'enabled': False, 'ready': False, 'reason': 'disabled'})),
         }):
             worker._recognize()
@@ -572,7 +572,7 @@ class LocalRecognizerTests(unittest.TestCase):
     def test_missing_speaker_profile_explicitly_requests_local_enrollment(self):
         control = self.recognize('이나', speaker_accepted=False, speaker_reason='profile_missing')
         self.assertTrue(control.requests.empty())
-        self.assertIn('python -s enroll_voice.py enroll', control.sensor_snapshot()['voice'])
+        self.assertIn('python -s -m setup.enroll_voice enroll', control.sensor_snapshot()['voice'])
         self.assertIn('화자 등록 필요', control.sensor_snapshot()['speaker'])
 
     def test_generation_change_during_speaker_verification_is_rejected(self):
@@ -733,7 +733,7 @@ class LocalRecognizerTests(unittest.TestCase):
 
 class TypedChatTests(unittest.TestCase):
     def test_first_message_wakes_and_later_ones_join_the_open_session(self):
-        from local_wake import Control
+        from wake.local_wake import Control
         control = Control()
         control.standby()
         self.assertTrue(control.submit_chat('  안녕  '))
@@ -752,7 +752,7 @@ class TypedChatTests(unittest.TestCase):
             self.assertFalse(control.submit_chat(bad))
 
     def test_text_only_blocks_voice_wake_but_not_typing(self):
-        from local_wake import Control
+        from wake.local_wake import Control
         control = Control()
         control.standby()
         control.text_only = True
@@ -761,7 +761,7 @@ class TypedChatTests(unittest.TestCase):
         self.assertTrue(control.submit_chat('글자는 됩니다'))
 
     def test_chat_lines_are_handed_over_once(self):
-        from local_wake import Control
+        from wake.local_wake import Control
         control = Control()
         control.chat_post('ina', ' 안녕하세요 ')
         control.chat_post('note', '')
@@ -769,7 +769,7 @@ class TypedChatTests(unittest.TestCase):
         self.assertEqual(control.chat_take(), [])
 
     def test_hotkey_needs_a_modifier_and_one_key(self):
-        from chat_window import parse_hotkey
+        from screen.chat_window import parse_hotkey
         self.assertEqual(parse_hotkey('ctrl+alt+i'), (0x0003, ord('I')))
         self.assertEqual(parse_hotkey(' Win + Shift + Space '), (0x000C, 0x20))
         for bad in ('', None, 'i', 'ctrl', 'ctrl+alt+i+k', 'ctrl+??'):

@@ -8,8 +8,8 @@ from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import Mock, patch
 
-import assistant_app as app
-from local_wake import Control
+from core import assistant_app as app
+from wake.local_wake import Control
 
 
 class ConversationTests(unittest.TestCase):

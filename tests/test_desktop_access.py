@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 
 from PIL import Image
 
-import desktop_access as desktop
+from agents.pc import desktop_access as desktop
 
 
 def window(handle=100, pid=500, **changes):
