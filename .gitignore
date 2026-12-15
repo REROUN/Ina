@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+models/
+logs/
+.cache/
+runtime/browser-profile/
+runtime/speaker-profile/
+runtime/browser-extension/
+runtime/custom-voice/
+runtime/desktop-check/
+memory/
