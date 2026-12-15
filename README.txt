@@ -545,3 +545,11 @@ Claude API: https://platform.claude.com/docs
 MediaPipe 배포 패키지는 별도로 Google에 사용·성능 통계 전송을 시도할 수 있습니다.
 이미지·영상 내용은 로컬에서 처리됩니다. 완전한 네트워크 차단 모드는 아닙니다.
 공식 설명: https://developers.google.com/edge/mediapipe/legal/tos
+
+Git으로 관리:
+- 저장소: https://github.com/REROUN/Ina (main). main에는 테스트를 통과한 코드만 둡니다.
+- 올라가지 않는 것(.gitignore): .env(API 키), memory(기억), runtime(문서 백업, Chrome 연결 정보, 얼굴·목소리 정보),
+  logs, models(약 3.5GB). 이 폴더에 개인 파일을 새로 두면 커밋하기 전에 git status로 확인하세요.
+- 고친 뒤 순서: 전체 테스트 → git status와 git diff로 확인 → 커밋 → push → Ina 재시작
+- 예전 상태 보기: git log --oneline, 파일 하나 되돌리기: git restore --source=커밋번호 파일이름
+- 다른 PC에 새로 받으면 .env와 models가 없으므로 위의 처음 설정과 준비 순서를 다시 해야 합니다.

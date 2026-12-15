@@ -1,13 +1,21 @@
+# 비밀 정보
 .env
 .env.*
 !.env.example
-__pycache__/
-models/
-logs/
-.cache/
-runtime/browser-profile/
-runtime/speaker-profile/
-runtime/browser-extension/
-runtime/custom-voice/
-runtime/desktop-check/
+
+# 이 PC에만 두는 개인 정보: 기억, 문서 백업, 브라우저·얼굴·목소리 정보, 화면 상태
 memory/
+runtime/
+
+# 기록과 내려받는 모델
+logs/
+models/
+
+# 임시 파일
+__pycache__/
+.cache/
+.idea/
+.vscode/
+*.tmp
+tests/tmp*/
+voice-samples/

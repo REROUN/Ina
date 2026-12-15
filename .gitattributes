@@ -1,0 +1,6 @@
+# 줄바꿈은 어디서나 LF
+* text=auto eol=lf
+*.wav binary
+*.fst binary
+*.png binary
+*.onnx binary
